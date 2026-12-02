@@ -22,7 +22,7 @@ RESULTS = BENCHMARKS / "results"
 SUITES = {
     "main": ("benchmark.toml",
              ("polymerpim", "julia", "baseline", "simplepim",
-              "simplepim-patched")),
+              "simplepim-patched", "dappa")),
     "modes": ("polymerpim-modes.toml",
               ("polymerpim-jit", "polymerpim-pipeline", "polymerpim-eager")),
 }
@@ -125,6 +125,7 @@ VARIANT_STYLES = {
     "baseline": ("Hand-tuned baseline", "#3b8f5a", "s", "-"),
     "simplepim": ("SimplePIM", "#b94a48", "^", "-"),
     "simplepim-patched": ("SimplePIM (direct gather)", "#8c564b", "v", "--"),
+    "dappa": ("DaPPA", "#2a9d8f", "P", "-"),
     "polymerpim-jit": ("PolymerPIM (JIT)", "#3264a8", "o", "-"),
     "polymerpim-pipeline": ("PolymerPIM (interpreter)", "#7b5ea7", "s", "-"),
     "polymerpim-eager": ("PolymerPIM (eager)", "#c26a2a", "^", "--"),

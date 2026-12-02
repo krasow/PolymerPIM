@@ -61,6 +61,7 @@ SHORT_VARIANT = {
     "simplepim": "SimplePIM",
     "simplepim-patched": "SimplePIM-DG",
     "julia": "Julia",
+    "dappa": "DaPPA",
 }
 OUTPUT_DIR = RESULTS / "runtime-decomposition"
 

@@ -1,0 +1,82 @@
+diff --git a/include/device.h b/include/device.h
+index 247e08d..9c81f7d 100644
+--- a/include/device.h
++++ b/include/device.h
+@@ -16,7 +16,7 @@ class Device
+ {
+ public:
+     // System parameters
+-    static constexpr char backend[] = "simulator";
++    static constexpr char backend[] = "hw";
+     static uint32_t dpuCountAvailable;
+     // MRAM size of a real UPMEM DPU (64 MB). Smaller values force more rounds.
+     static constexpr int32_t mramSize = 1024 * 65536;
+diff --git a/src/pipeline.cpp b/src/pipeline.cpp
+index 596d37b..3c2308e 100644
+--- a/src/pipeline.cpp
++++ b/src/pipeline.cpp
+@@ -31,6 +31,20 @@ extern "C" {
+ namespace DaPPA
+ {
+ 
++namespace
++{
++    // Compiled programs by generated source; their directories are removed at exit
++    struct CompiledPrograms
++    {
++        std::map<std::string, std::string> dirs;
++        ~CompiledPrograms()
++        {
++            for (auto &[source, dir] : dirs)
++                std::filesystem::remove_all(dir);
++        }
++    };
++}
++
+ Pipeline::Pipeline(uint64_t _dataLength)
+         :
+         dataLength(_dataLength),
+@@ -210,6 +224,21 @@ bool Pipeline::execute()
+         return true;
+     }
+ 
++#if VERBOSITY < VERBOSITY_DEBUG
++    // Reuse the binary of an identical program compiled earlier in this process
++    static CompiledPrograms compiled;
++    std::ifstream sourceFile(tempDir + "/device.c");
++    std::string source((std::istreambuf_iterator<char>(sourceFile)), std::istreambuf_iterator<char>());
++    auto cached = compiled.dirs.find(source);
++    if (cached != compiled.dirs.end())
++    {
++        std::filesystem::remove_all(tempDir);
++        tempDir = cached->second;
++    }
++    else
++    {
++        compiled.dirs.emplace(source, tempDir);
++#endif
+     // Compile the generated device code
+     char compileCommand[1024];
+ #if VERBOSITY >= VERBOSITY_DEBUG
+@@ -224,6 +253,9 @@ bool Pipeline::execute()
+         ERROR_HOST("Failed to compile DPU binary");
+         return false;
+     }
++#if VERBOSITY < VERBOSITY_DEBUG
++    }
++#endif
+ 
+     this->timingPoint("Compilation");
+ 
+@@ -238,11 +270,6 @@ bool Pipeline::execute()
+         Device device(tempDir + "/device", this->dpuCountUsed);
+         this->timingPoint("Device preparations");
+ 
+-#if VERBOSITY < VERBOSITY_DEBUG
+-        // Remove the temp data
+-        std::filesystem::remove_all(tempDir);
+-        this->timingPoint("Temp data removal");
+-#endif
+ 
+         // Lookup args are round-invariant, so broadcast them once before the first round
+         for (auto &[ptr, arg] : this->args)

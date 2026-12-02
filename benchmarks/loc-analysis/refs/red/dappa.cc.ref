@@ -1,0 +1,9 @@
+T run_reduction(std::vector<T>& a) {
+    T sum = 0;
+    DaPPA::Pipeline p(a.size());
+    p.stage(REDUCE(([](T* sum, T* x) { *sum += *x; }), REDUCE_OUT(T, &sum),
+                   INPUT(T, a)));
+    p.fetch(&sum);
+    p.execute();
+    return sum;
+}

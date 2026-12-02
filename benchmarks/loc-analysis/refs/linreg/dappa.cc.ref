@@ -1,0 +1,26 @@
+constexpr uint32_t ROW_ELEMS = ((DIM + 1) * sizeof(T) + 7) / 8 * 2;
+
+DAPPA_SHARED(kTypes, typedef struct { T v[ROW_ELEMS]; } Row;
+             typedef struct { int64_t g[DIM]; } Grad;)
+
+Grad run_linreg(std::vector<Row>& rows, std::vector<T>& weights) {
+    Grad grad{};
+    DaPPA::Pipeline p(rows.size());
+    p.addHeader(kTypes);
+    p.stage(REDUCE(([](Grad* grad, Row* r, T* w) {
+                       T err = -r->v[DIM];
+                       for (uint32_t j = 0; j < DIM; j++) err += r->v[j] * w[j];
+                       err >>= scaling_shift - scaling_shift / 2;
+                       for (uint32_t j = 0; j < DIM; j++)
+                           grad->g[j] += (r->v[j] >> (scaling_shift / 2)) * err;
+                   }),
+                   REDUCE_OUT(Grad, &grad, ([](Grad* out, const Grad* in) {
+                                  for (uint32_t j = 0; j < DIM; j++)
+                                      out->g[j] += in->g[j];
+                              })),
+                   INPUT(Row, rows),
+                   PARAMETER(T, weights.data(), DIM * sizeof(T))));
+    p.fetch(&grad);
+    p.execute();
+    return grad;
+}

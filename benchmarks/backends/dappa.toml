@@ -1,0 +1,5 @@
+name = "dappa"
+directory = "{benchmark_root}/dappa/{benchmark}"
+parameter_file = "Param.h"
+build = ["make clean", "make"]
+run = "./bin/host"

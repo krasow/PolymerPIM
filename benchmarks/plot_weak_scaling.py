@@ -143,6 +143,8 @@ def aggregate_speedup(points, candidate, reference, value):
                 reference_time = baseline_time
             elif reference == "simplepim":
                 reference_time = simplepim_time
+            elif reference == "dappa":
+                reference_time = indexed.get((benchmark, "dappa", point.dpus))
             else:
                 available = [time for time in (baseline_time, simplepim_time)
                              if time is not None]
@@ -171,7 +173,8 @@ def print_speedups(points, value, heading):
         references = [(r, l) for r, l in (
             ("baseline", "baseline"),
             ("simplepim", "SimplePIM"),
-            ("best", "best of baseline and SimplePIM"))
+            ("best", "best of baseline and SimplePIM"),
+            ("dappa", "DaPPA"))
             if VIEW.keeps(r)]
         for reference, reference_label in references:
             speedup, count = aggregate_speedup(

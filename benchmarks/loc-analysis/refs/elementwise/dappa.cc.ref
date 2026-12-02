@@ -1,0 +1,9 @@
+std::vector<T> run_elementwise(std::vector<T>& a, std::vector<T>& b) {
+    std::vector<T> res(a.size());
+    DaPPA::Pipeline p(a.size());
+    p.stage(MAP(([](T* c, T* a, T* b) { *c = OPERATION(*a, *b); }),
+                OUTPUT(T, res), INPUT(T, a), INPUT(T, b)));
+    p.fetch(res);
+    p.execute();
+    return res;
+}

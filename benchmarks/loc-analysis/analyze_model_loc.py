@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""Focused benchmark LOC across all four programming models.
+"""Focused benchmark LOC across all five programming models.
 
 Counts curated barebones excerpts under `refs/`, one file per
 benchmark/variant.  Each excerpt keeps the model-specific data movement and
@@ -41,10 +41,11 @@ BENCHMARK_ORDER = ("elementwise", "hist", "red", "linreg", "knn", "kmeans",
                    "vector_search")
 ALL_BENCHMARKS = BENCHMARK_ORDER + ("multitask_classifier",)
 
-VARIANT_ORDER = ("julia", "polymerpim", "simplepim", "baseline")
+VARIANT_ORDER = ("julia", "polymerpim", "dappa", "simplepim", "baseline")
 VARIANT_SUFFIX = {
     "julia": "jl",
     "polymerpim": "cc",
+    "dappa": "cc",
     "simplepim": "c",
     "baseline": "cc",
 }
@@ -56,6 +57,10 @@ COMPARISONS = (
     ("julia", "simplepim"),
     ("julia", "baseline"),
     ("julia", "polymerpim"),
+    ("polymerpim", "dappa"),
+    ("julia", "dappa"),
+    ("dappa", "simplepim"),
+    ("dappa", "baseline"),
 )
 
 # Reference files end in `.ref` so they never compile by accident, which also
@@ -64,6 +69,7 @@ COMPARISONS = (
 SCC_LANGUAGE = {
     "julia": "Julia",
     "polymerpim": "C++",
+    "dappa": "C++",
     "simplepim": "C",
     "baseline": "C++",
 }
@@ -122,7 +128,7 @@ def parse_args():
     parser = argparse.ArgumentParser(
         description=(
             "Count focused benchmark LOC from curated barebones reference "
-            "files for Julia, PolymerPIM, SimplePIM, and baseline "
+            "files for Julia, PolymerPIM, DaPPA, SimplePIM, and baseline "
             "implementations."
         )
     )

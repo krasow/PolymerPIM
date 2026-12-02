@@ -86,5 +86,22 @@ bars show the wall-time standard deviation.
 
 See `loc-analysis/` for the lines-of-code comparison across programming models.
 
+## DaPPA
+
+`main-benchmarks/dappa/` ports the seven paper benchmarks to
+[DaPPA](https://github.com/CMU-SAFARI/DaPPA). `scripts/install_dappa.sh` (run by
+`make dependencies`) builds a pinned commit into `opt/DaPPA` with
+`scripts/patches/dappa.patch`, which selects the hardware backend and reuses
+the compiled DPU program for identical pipelines within a process. To add only
+the DaPPA rows to an existing `results/runs.csv`:
+
+```bash
+./run_dappa.sh            # all seven benchmarks, every configured DPU count
+./run_dappa.sh --dpus 64  # extra options pass through to run.sh
+```
+
+DaPPA has no device-resident data, so every iteration re-sends its inputs, and
+`Pipeline::execute()` is reported entirely as the kernel stage.
+
 The UPMEM SDK is loaded from `$UPMEM_ENV` or `/usr/upmem_env.sh`. Set `JULIA` to
 select the Julia executable.

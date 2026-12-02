@@ -1,0 +1,50 @@
+DAPPA_SHARED(kTypes, typedef struct { T x[DIM]; } Point;
+             typedef struct {
+                 int64_t sum[K * DIM];
+                 int64_t count[K];
+             } Stats;)
+
+static int divRoundClosest(int n, int d) {
+    return ((n < 0) ^ (d < 0)) ? ((n - d / 2) / d) : ((n + d / 2) / d);
+}
+
+void run_kmeans(std::vector<Point>& points, std::vector<T>& centroids) {
+    Stats stats{};
+    DaPPA::Pipeline p(points.size());
+    p.addHeader(kTypes);
+    p.stage(REDUCE(([](Stats* s, Point* p, T* c) {
+                       uint32_t best = 0;
+                       T best_dist = 0;
+                       for (uint32_t j = 0; j < K; j++) {
+                           T dist = 0;
+                           for (uint32_t d = 0; d < DIM; d++) {
+                               T diff = p->x[d] - c[j * DIM + d];
+                               dist += diff * diff;
+                           }
+                           if (j == 0 || dist < best_dist) {
+                               best = j;
+                               best_dist = dist;
+                           }
+                       }
+                       s->count[best]++;
+                       for (uint32_t d = 0; d < DIM; d++)
+                           s->sum[best * DIM + d] += p->x[d];
+                   }),
+                   REDUCE_OUT(Stats, &stats, ([](Stats* out, const Stats* in) {
+                                  for (uint32_t i = 0; i < K * DIM; i++)
+                                      out->sum[i] += in->sum[i];
+                                  for (uint32_t j = 0; j < K; j++)
+                                      out->count[j] += in->count[j];
+                              })),
+                   INPUT(Point, points),
+                   PARAMETER(T, centroids.data(), K * DIM * sizeof(T))));
+    p.fetch(&stats);
+    p.execute();
+    for (uint32_t j = 0; j < K; j++) {
+        if (stats.count[j] <= 0) continue;
+        for (uint32_t d = 0; d < DIM; d++) {
+            centroids[j * DIM + d] = (T)divRoundClosest(
+                (int)stats.sum[j * DIM + d], (int)stats.count[j]);
+        }
+    }
+}

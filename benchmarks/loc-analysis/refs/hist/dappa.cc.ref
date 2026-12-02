@@ -1,0 +1,15 @@
+std::vector<uint32_t> run_histogram(std::vector<T>& a) {
+    std::vector<uint32_t> hist(BINS, 0);
+    DaPPA::Pipeline p(a.size());
+    p.stage(REDUCE(([](uint32_t* hist, T* x) { hist[(*x * BINS) >> DEPTH]++; }),
+                   REDUCE_OUT(uint32_t, hist.data(),
+                              ([](uint32_t* out, const uint32_t* in) {
+                                  for (uint32_t i = 0; i < BINS; i++)
+                                      out[i] += in[i];
+                              }),
+                              BINS * sizeof(uint32_t)),
+                   INPUT(T, a)));
+    p.fetch(hist);
+    p.execute();
+    return hist;
+}

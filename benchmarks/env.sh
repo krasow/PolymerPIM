@@ -19,3 +19,7 @@ fi
 if [[ -z "${SIMPLE_PIM_LIB:-}" ]]; then
     export SIMPLE_PIM_LIB="${BENCHMARK_DIR}/../opt/SimplePIM/lib"
 fi
+
+if [[ -z "${DAPPA_HOME:-}" ]]; then
+    export DAPPA_HOME="${BENCHMARK_DIR}/../opt/DaPPA"
+fi

@@ -1,0 +1,24 @@
+DAPPA_SHARED(kTypes, typedef struct { T x[DIM]; } Point;)
+
+RED_T run_knn(std::vector<Point>& points, std::vector<T>& query) {
+    RED_T nearest = INT32_MAX;
+    DaPPA::Pipeline p(points.size());
+    p.addHeader(kTypes);
+    p.stage(REDUCE(([](RED_T* nearest, Point* p, T* q) {
+                       RED_T dist = 0;
+                       for (uint32_t d = 0; d < DIM; d++) {
+                           T diff = p->x[d] - q[d];
+                           dist += diff * diff;
+                       }
+                       if (dist < *nearest) *nearest = dist;
+                   }),
+                   REDUCE_OUT(RED_T, &nearest,
+                              ([](RED_T* out, const RED_T* in) {
+                                  if (*in < *out) *out = *in;
+                              })),
+                   INPUT(Point, points),
+                   PARAMETER(T, query.data(), DIM * sizeof(T))));
+    p.fetch(&nearest);
+    p.execute();
+    return nearest;
+}

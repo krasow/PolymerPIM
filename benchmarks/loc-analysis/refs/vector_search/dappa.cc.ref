@@ -1,0 +1,25 @@
+DAPPA_SHARED(kTypes, typedef struct { T v[DIM + 1]; } Record;)
+
+vector_search_result_t run_query(std::vector<Record>& records,
+                                 std::vector<T>& query) {
+    vector_search_result_t best;
+    vector_search_result_init(&best);
+    DaPPA::Pipeline p(records.size());
+    p.addHeader(dappa_bench_source("vector_search_common.h"));
+    p.addHeader(kTypes);
+    p.stage(REDUCE(([](vector_search_result_t* best, Record* r, T* q) {
+                       int32_t score = 0;
+                       for (uint32_t d = 0; d < DIM; d++) score += r->v[d] * q[d];
+                       vector_search_result_insert(best, score, (uint32_t)r->v[DIM]);
+                   }),
+                   REDUCE_OUT(vector_search_result_t, &best,
+                              ([](vector_search_result_t* out,
+                                  const vector_search_result_t* in) {
+                                  vector_search_result_merge(out, in);
+                              })),
+                   INPUT(Record, records),
+                   PARAMETER(T, query.data(), DIM * sizeof(T))));
+    p.fetch(&best);
+    p.execute();
+    return best;
+}

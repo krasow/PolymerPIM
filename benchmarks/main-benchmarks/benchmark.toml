@@ -16,7 +16,7 @@ commands = [
 [[elementwise]]
 elements_per_dpu = [2097152, 3145728]
 operation = "-abs(((a) + (b)) - (a))"
-variants = ["polymerpim", "julia", "baseline", "simplepim", "simplepim-patched"]
+variants = ["polymerpim", "julia", "baseline", "simplepim", "simplepim-patched", "dappa"]
 
 [[elementwise-interpreter]]
 elements_per_dpu = [2097152, 3145728]
@@ -25,24 +25,24 @@ variants = ["baseline"]
 [[hist]]
 elements_per_dpu = [1048576, 2097152]
 parameters = { depth = 12, bins = 256 }
-variants = ["polymerpim", "julia", "baseline", "simplepim"]
+variants = ["polymerpim", "julia", "baseline", "simplepim", "dappa"]
 
 [[kmeans]]
 elements_per_dpu = [262144, 524288]
 iterations = 20
 parameters = { dim = 10, k = 10 }
-variants = ["polymerpim", "julia", "baseline", "simplepim"]
+variants = ["polymerpim", "julia", "baseline", "simplepim", "dappa"]
 
 [[knn]]
 elements_per_dpu = [262144, 524288]
 iterations = 20
 parameters = { dim = 10, k = 1 }
-variants = ["polymerpim", "julia", "baseline", "simplepim"]
+variants = ["polymerpim", "julia", "baseline", "simplepim", "dappa"]
 
 [[linreg]]
 elements_per_dpu = [524288, 1048576]
 parameters = { dim = 10, scaling_shift = 12, learning_shift = 24, learning_rate = 1 }
-variants = ["polymerpim", "julia", "baseline", "simplepim"]
+variants = ["polymerpim", "julia", "baseline", "simplepim", "dappa"]
 
 [[multitask_classifier]]
 elements_per_dpu = [262144, 524288]
@@ -52,11 +52,11 @@ variants = ["polymerpim", "julia", "baseline", "simplepim"]
 
 [[red]]
 elements_per_dpu = [1048576, 2097152]
-variants = ["polymerpim", "julia", "baseline", "simplepim"]
+variants = ["polymerpim", "julia", "baseline", "simplepim", "dappa"]
 
 [[vector_search]]
 elements_per_dpu = [262144, 524288]
 warmup = 10
 iterations = 50
 parameters = { dim = 16 }
-variants = ["polymerpim", "julia", "baseline", "simplepim"]
+variants = ["polymerpim", "julia", "baseline", "simplepim", "dappa"]

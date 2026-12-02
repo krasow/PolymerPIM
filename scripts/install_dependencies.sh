@@ -6,6 +6,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 simplepim="${root}/opt/SimplePIM"
 perfetto="${root}/opt/Perfetto"
 scc="${root}/opt/scc"
+dappa="${root}/opt/DaPPA"
 simplepim_repo="https://github.com/krasow/simple-pim-clone.git"
 
 mkdir -p "${root}/opt"
@@ -31,3 +32,5 @@ if [[ -x "${scc}/bin/scc" ]]; then
 else
     "${root}/scripts/install_scc.sh" "${scc}"
 fi
+
+"${root}/scripts/install_dappa.sh" "${dappa}"
