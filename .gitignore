@@ -39,3 +39,4 @@ benchmarks/**/data/
 benchmarks/**/generate_ref
 benchmarks/**/run
 benchmarks/results/
+benchmarks/results**/

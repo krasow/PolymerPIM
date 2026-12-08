@@ -13,7 +13,8 @@ except ImportError:  # Python < 3.11
 import os
 
 BENCHMARKS = Path(__file__).resolve().parent
-RESULTS = BENCHMARKS / "results"
+# PLOT_RESULTS=/path/to/results plots results kept outside this checkout.
+RESULTS = Path(os.environ.get("PLOT_RESULTS", "").strip() or BENCHMARKS / "results")
 
 # Which benchmark suite to plot:  PLOT_SUITE=modes
 # Each suite has its own config, its own runs.csv, and its own output folder.
@@ -352,7 +353,10 @@ def fit_below_header(figure, gap_in=HEADER_GAP_IN):
 
 def save_figure(figure, path, pad_inches=SAVE_PAD_IN):
     """Write a figure cropped to its ink."""
-    figure.savefig(path, bbox_inches="tight", pad_inches=pad_inches)
+    import matplotlib
+    # Type 42 (TrueType) fonts: venues reject Type 3.
+    with matplotlib.rc_context({"pdf.fonttype": 42, "ps.fonttype": 42}):
+        figure.savefig(path, bbox_inches="tight", pad_inches=pad_inches)
 
 
 def trim_spines(axis, sides=("top", "right")):
