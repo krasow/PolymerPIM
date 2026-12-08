@@ -12,6 +12,9 @@ from _plot_common import (  # noqa: E402
     TEXT_WIDTH_IN, TICK_PT, artist_bottom_in, fit_below_header,
     header_rect_top, save_figure,
 )
+from _plot_common import RESULTS as _RESULTS  # noqa: E402
+
+DYNAMIC_RESULTS = _RESULTS / "dynamic"
 
 # Both dynamic figures are one row of two panels under a title and a single
 # legend row.  The header is measured, not reserved as a fraction: these are

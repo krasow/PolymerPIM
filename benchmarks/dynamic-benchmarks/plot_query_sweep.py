@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
-from _dynamic_common import (ANNOTATION_PT, AXIS_LABEL_PT, TEXT_WIDTH_IN,
+from _dynamic_common import (DYNAMIC_RESULTS, ANNOTATION_PT, AXIS_LABEL_PT, TEXT_WIDTH_IN,
                          configure_axis, draw_header, draw_series,
                          legend_handles, load_pyplot, write_summary)
 
@@ -22,7 +22,7 @@ MODEL_ORDER = (
 )
 
 BENCHMARKS = Path(__file__).resolve().parent.parent
-RESULTS = BENCHMARKS / "results" / "dynamic"
+RESULTS = DYNAMIC_RESULTS
 RUNS_CSV = RESULTS / "query-sweep.csv"
 SECTIONS_CSV = RESULTS / "query-sweep.sections.csv"
 SUMMARY_CSV = RESULTS / "query-sweep-summary.csv"

@@ -6,13 +6,13 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-from _dynamic_common import (AXIS_LABEL_PT, TEXT_WIDTH_IN, configure_axis,
+from _dynamic_common import (DYNAMIC_RESULTS, AXIS_LABEL_PT, TEXT_WIDTH_IN, configure_axis,
                          draw_header, draw_series, legend_handles, load_pyplot,
                          write_summary)
 
 
 BENCHMARKS = Path(__file__).resolve().parent.parent
-RESULTS = BENCHMARKS / "results" / "dynamic"
+RESULTS = DYNAMIC_RESULTS
 RUNS_CSV = RESULTS / "adaptive-image.csv"
 SUMMARY_CSV = RESULTS / "adaptive-image-summary.csv"
 FIGURE = RESULTS / "adaptive-image.pdf"
