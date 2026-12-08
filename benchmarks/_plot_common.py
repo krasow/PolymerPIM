@@ -351,6 +351,28 @@ def fit_below_header(figure, gap_in=HEADER_GAP_IN):
         figure.subplots_adjust(top=figure.subplotpars.top + slack / height)
 
 
+def share_ylabel(figure):
+    """Replace the per-row y labels with one centered on the panels.
+
+    Call after layout: the row labels reserve the space the shared one uses.
+    """
+    labeled = [axis for axis in figure.axes
+               if axis.get_visible() and axis.get_ylabel()]
+    if len(labeled) < 2:
+        return
+    figure.canvas.draw()
+    renderer = figure.canvas.get_renderer()
+    left = min(axis.yaxis.label.get_window_extent(renderer).x0
+               for axis in labeled) / figure.bbox.width
+    middle = (max(axis.get_position().y1 for axis in labeled)
+              + min(axis.get_position().y0 for axis in labeled)) / 2
+    label = labeled[0].yaxis.label
+    figure.text(left, middle, label.get_text(), rotation=90, ha="left",
+                va="center", fontsize=label.get_fontsize())
+    for axis in labeled:
+        axis.set_ylabel("")
+
+
 def save_figure(figure, path, pad_inches=SAVE_PAD_IN):
     """Write a figure cropped to its ink."""
     import matplotlib

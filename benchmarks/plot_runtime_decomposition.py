@@ -12,6 +12,7 @@ import csv
 from collections import defaultdict
 from dataclasses import dataclass
 
+import _plot_common as common
 from _plot_common import (
     BENCHMARK_ORDER,
     GRID_COLOR,
@@ -30,6 +31,7 @@ from _plot_common import (
     load_trials,
     sample_stddev,
     save_figure,
+    share_ylabel,
     trim_spines,
 )
 
@@ -37,8 +39,8 @@ SECTIONS_CSV = RUNS_CSV.with_name(f"{RUNS_CSV.stem}.sections.csv")
 # Stages are recorded in ms; whole-process times read better in seconds.
 MS_PER_SECOND = 1000.0
 
-# Figure parameters.  Authored 4in wide against the other figures' 7in, with
-# the type scaled to match, so include this one at 0.57\textwidth.
+# Figure parameters.  Authored 4in wide; type is the shared sizes scaled by
+# 4in / TEXT_WIDTH_IN so it matches weak scaling at the same include width.
 TILE_WIDTH_IN = 2.0
 TILE_HEIGHT_IN = 1.44
 TITLE_BAND_IN = 0.40
@@ -47,12 +49,14 @@ TITLE_BAND_IN = 0.40
 BAR_WIDTH = 0.16
 BAR_SPACING = 0.26
 BAR_EDGE_LW = 0.3
-TILE_TITLE_PT = 8
-AXIS_LABEL_PT = 7.5
-TICK_PT = 7
-VARIANT_LABEL_PT = 6.5
+TYPE_SCALE = 2 * TILE_WIDTH_IN / common.TEXT_WIDTH_IN
+FIGURE_TITLE_PT = common.FIGURE_TITLE_PT * TYPE_SCALE
+TILE_TITLE_PT = common.PANEL_TITLE_PT * TYPE_SCALE
+AXIS_LABEL_PT = common.AXIS_LABEL_PT * TYPE_SCALE
+TICK_PT = common.TICK_PT * TYPE_SCALE
+VARIANT_LABEL_PT = TICK_PT
 VARIANT_ROTATION = 22
-LEGEND_PT = 7
+LEGEND_PT = 12 * TYPE_SCALE      # weak scaling's inset legend size
 GRID_LW = 0.6
 
 SHORT_VARIANT = {
@@ -333,7 +337,7 @@ def plot_dpu_grid(points, dpus, output):
     ))
 
     figure.suptitle(f"End-to-End Runtime Decomposition — {dpus} DPUs",
-                    fontsize=TILE_TITLE_PT, fontweight="bold", y=0.998,
+                    fontsize=FIGURE_TITLE_PT, fontweight="bold", y=0.998,
                     va="top")
     if legend_index is not None:
         legend_axis = flat_axes[legend_index]
@@ -359,6 +363,7 @@ def plot_dpu_grid(points, dpus, output):
     figure.tight_layout(rect=(0.005, 0.005, 0.995, top), pad=0.15,
                         h_pad=0.6, w_pad=0.5)
     fit_below_header(figure)
+    share_ylabel(figure)
     save_figure(figure, output)
     plt.close(figure)
     return True
