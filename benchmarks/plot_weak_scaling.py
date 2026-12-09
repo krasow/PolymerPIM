@@ -28,6 +28,7 @@ from _plot_common import (
     load_trials,
     sample_stddev,
     save_figure,
+    share_ylabel,
 )
 
 # Figure parameters.  Sized to the width these are included at; a wider canvas
@@ -38,7 +39,6 @@ ROW_HEIGHT_IN = 2.15        # keeps a full grid inside the ~9in text block
 # Header pieces in inches; a fraction-based band grows with the figure.
 LEGEND_COLUMNS = 3          # what the narrowest figure fits on one row
 LEGEND_PT = 12              # panel-sized, not the shared figure-legend size
-INSET_LEGEND_ANCHOR = (-0.14, 1.226)   # level with the panel titles
 SERIES_LW = 1.8
 MARKER_PT = 5.5
 CAPSIZE = 2.5
@@ -284,17 +284,16 @@ def plot_grid(points, benchmarks, value, error, ylabel, title, output,
     inset = flat_axes[legend_index] if legend_index is not None else None
     if inset is not None:
         inset.axis("off")
-        # Anchored above the axes box so it sits level with the panel titles
-        # rather than the plot areas.
-        inset.legend(handles=handles, loc="upper left", frameon=False, ncol=1,
-                     fontsize=LEGEND_PT,
-                     bbox_to_anchor=INSET_LEGEND_ANCHOR)
+        inset.legend(handles=handles, loc="center", frameon=False, ncol=1,
+                     fontsize=LEGEND_PT, handlelength=1.8,
+                     labelspacing=0.35, borderaxespad=0.0)
     # Tick label widths differ per row, so the y-labels land at different x
     # unless they are aligned explicitly.
     figure.align_ylabels()
     top = draw_header(figure, handles, title, with_legend=inset is None)
     figure.tight_layout(rect=(0, 0, 1, top), pad=0.1, h_pad=0.6, w_pad=1.0)
     fit_below_header(figure)
+    share_ylabel(figure)
     save_figure(figure, output)
     plt.close(figure)
 

@@ -206,15 +206,13 @@ def plot_results(boundaries, measurements):
             "Total elements", minor_grid=True,
         )
 
-    query_axis.set_title("Mean Query Runtime\n"
-                         "Cold first batch plus 4 reused batches",
+    query_axis.set_title("Mean Query Runtime",
                          fontweight="bold", fontsize=AXIS_LABEL_PT)
     query_axis.set_yscale("log")
     query_axis.set_ylabel("Mean Query Runtime (ms)", fontsize=AXIS_LABEL_PT)
 
     boundary_axis.set_title(
-        "When compilation pays off vs Interpreter\n"
-        "Batches to offset cold-start overhead",
+        "Break-even vs. Interpreter",
         fontweight="bold", fontsize=AXIS_LABEL_PT,
     )
     boundary_axis.set_yscale("log")
@@ -242,7 +240,7 @@ def plot_results(boundaries, measurements):
 
     detail = f" ({batches} batches/query)" if batches is not None else ""
     draw_header(figure,
-                f"Dynamic Query: Compilation Cost vs. Kernel Reuse{detail}",
+                f"Dynamic Query{detail}",
                 legend_handles(MODEL_ORDER), FIGURE, PANEL_GAP)
 
 
