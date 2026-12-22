@@ -40,3 +40,6 @@ benchmarks/**/generate_ref
 benchmarks/**/run
 benchmarks/results/
 benchmarks/results**/
+
+# upmem-legion build outputs (legion/Makefile)
+legion/*_defines.h
