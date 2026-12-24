@@ -13,7 +13,8 @@ except ImportError:  # Python < 3.11
 import os
 
 BENCHMARKS = Path(__file__).resolve().parent
-RESULTS = BENCHMARKS / "results"
+# PLOT_RESULTS=/path/to/results plots results kept outside this checkout.
+RESULTS = Path(os.environ.get("PLOT_RESULTS", "").strip() or BENCHMARKS / "results")
 
 # Which benchmark suite to plot:  PLOT_SUITE=modes
 # Each suite has its own config, its own runs.csv, and its own output folder.
@@ -351,9 +352,34 @@ def fit_below_header(figure, gap_in=HEADER_GAP_IN):
         figure.subplots_adjust(top=figure.subplotpars.top + slack / height)
 
 
+def share_ylabel(figure):
+    """Replace the per-row y labels with one centered on the panels.
+
+    Call after layout: the row labels reserve the space the shared one uses.
+    """
+    labeled = [axis for axis in figure.axes
+               if axis.get_visible() and axis.get_ylabel()]
+    if len(labeled) < 2:
+        return
+    figure.canvas.draw()
+    renderer = figure.canvas.get_renderer()
+    left = min(axis.yaxis.label.get_window_extent(renderer).x0
+               for axis in labeled) / figure.bbox.width
+    middle = (max(axis.get_position().y1 for axis in labeled)
+              + min(axis.get_position().y0 for axis in labeled)) / 2
+    label = labeled[0].yaxis.label
+    figure.text(left, middle, label.get_text(), rotation=90, ha="left",
+                va="center", fontsize=label.get_fontsize())
+    for axis in labeled:
+        axis.set_ylabel("")
+
+
 def save_figure(figure, path, pad_inches=SAVE_PAD_IN):
     """Write a figure cropped to its ink."""
-    figure.savefig(path, bbox_inches="tight", pad_inches=pad_inches)
+    import matplotlib
+    # Type 42 (TrueType) fonts: venues reject Type 3.
+    with matplotlib.rc_context({"pdf.fonttype": 42, "ps.fonttype": 42}):
+        figure.savefig(path, bbox_inches="tight", pad_inches=pad_inches)
 
 
 def trim_spines(axis, sides=("top", "right")):

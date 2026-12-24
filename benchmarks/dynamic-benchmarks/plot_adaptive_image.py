@@ -6,13 +6,13 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-from _dynamic_common import (AXIS_LABEL_PT, TEXT_WIDTH_IN, configure_axis,
+from _dynamic_common import (DYNAMIC_RESULTS, AXIS_LABEL_PT, TEXT_WIDTH_IN, configure_axis,
                          draw_header, draw_series, legend_handles, load_pyplot,
                          write_summary)
 
 
 BENCHMARKS = Path(__file__).resolve().parent.parent
-RESULTS = BENCHMARKS / "results" / "dynamic"
+RESULTS = DYNAMIC_RESULTS
 RUNS_CSV = RESULTS / "adaptive-image.csv"
 SUMMARY_CSV = RESULTS / "adaptive-image-summary.csv"
 FIGURE = RESULTS / "adaptive-image.pdf"
@@ -22,7 +22,7 @@ PLOT_SIZE = 262144
 
 # Figure parameters: two panels, mean and worst iteration.
 FIGURE_SIZE = (TEXT_WIDTH_IN, 3.2)
-PANEL_GAP = 1.6             # tight_layout w_pad; both panels have a y label
+PANEL_GAP = 1.0             # tight_layout w_pad; only the left panel has a y label
 SERIES_LW = 2.1
 
 MODEL_ORDER = (
@@ -160,16 +160,15 @@ def plot(rows):
 
     mean_axis.set_title("Mean Iteration", fontweight="bold",
                         fontsize=AXIS_LABEL_PT)
-    worst_axis.set_title("Worst Iteration (Max Over Trials)",
+    worst_axis.set_title("Worst Iteration",
                          fontsize=AXIS_LABEL_PT, fontweight="bold")
     dpus = sorted({row.dpus for row in selected})
+    mean_axis.set_ylabel("Time (ms)", fontsize=AXIS_LABEL_PT)
     for axis in (mean_axis, worst_axis):
-        axis.set_ylabel("Time (ms)", fontsize=AXIS_LABEL_PT)
         configure_axis(axis, dpus, dpus, "DPUs")
 
     draw_header(figure,
-                f"Adaptive Image: Dynamic Execution Trade-offs "
-                f"({PLOT_SIZE:,} elements/DPU)",
+                f"Adaptive Image ({PLOT_SIZE / 1000:.0f}K elements/DPU)",
                 legend_handles(MODEL_ORDER, linewidth=SERIES_LW),
                 FIGURE, PANEL_GAP)
 

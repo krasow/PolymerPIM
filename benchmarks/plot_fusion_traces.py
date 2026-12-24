@@ -48,7 +48,6 @@ TRACE_MARKER_PT = 4.0
 INITIAL_MARKER_PT = 6.0
 CALLOUT_MARKER_PT = 6.5
 CANDIDATE_ROTATION = 30     # 8 candidates in a ~2in panel would touch flat
-XLABEL_Y = -0.185           # pinned: rotated ticks hang deeper for long values
 TOP_Y = 0.995               # where the topmost text sits, as a figure fraction
 HEADER_GAP = 0.012          # between title, legend and the per-figure label
 BARE_TOP = 0.938
@@ -201,7 +200,6 @@ def main():
             if failures.get(knob):
                 label += f" ({len(failures[knob])} unbuildable)"
             axis.set_xlabel(label, fontsize=AXIS_LABEL_PT)
-            axis.xaxis.set_label_coords(0.5, XLABEL_Y)
             axis.grid(True, axis="y", color=GRID_COLOR, linewidth=GRID_LW)
             axis.set_axisbelow(True)
             axis.tick_params(labelsize=TICK_PT, length=TICK_LENGTH,
@@ -257,6 +255,8 @@ def main():
                         ha="center", va="top", fontweight="bold")
             top = BARE_TOP
         figure.tight_layout(rect=(0, 0, 1, top), pad=0.4)
+        # Labels sit below each panel's deepest tick; align them across panels.
+        figure.align_xlabels()
         suffix = "" if with_legend else "-no-legend"
         path = OUTPUT / f"{source.stem}{suffix}.pdf"
         save_figure(figure, path)

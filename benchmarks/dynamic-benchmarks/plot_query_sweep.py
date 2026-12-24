@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
-from _dynamic_common import (ANNOTATION_PT, AXIS_LABEL_PT, TEXT_WIDTH_IN,
+from _dynamic_common import (DYNAMIC_RESULTS, ANNOTATION_PT, AXIS_LABEL_PT, TEXT_WIDTH_IN,
                          configure_axis, draw_header, draw_series,
                          legend_handles, load_pyplot, write_summary)
 
@@ -22,7 +22,7 @@ MODEL_ORDER = (
 )
 
 BENCHMARKS = Path(__file__).resolve().parent.parent
-RESULTS = BENCHMARKS / "results" / "dynamic"
+RESULTS = DYNAMIC_RESULTS
 RUNS_CSV = RESULTS / "query-sweep.csv"
 SECTIONS_CSV = RESULTS / "query-sweep.sections.csv"
 SUMMARY_CSV = RESULTS / "query-sweep-summary.csv"
@@ -206,15 +206,13 @@ def plot_results(boundaries, measurements):
             "Total elements", minor_grid=True,
         )
 
-    query_axis.set_title("Mean Query Runtime\n"
-                         "Cold first batch plus 4 reused batches",
+    query_axis.set_title("Mean Query Runtime",
                          fontweight="bold", fontsize=AXIS_LABEL_PT)
     query_axis.set_yscale("log")
     query_axis.set_ylabel("Mean Query Runtime (ms)", fontsize=AXIS_LABEL_PT)
 
     boundary_axis.set_title(
-        "When compilation pays off vs Interpreter\n"
-        "Batches to offset cold-start overhead",
+        "Break-even vs. Interpreter",
         fontweight="bold", fontsize=AXIS_LABEL_PT,
     )
     boundary_axis.set_yscale("log")
@@ -242,7 +240,7 @@ def plot_results(boundaries, measurements):
 
     detail = f" ({batches} batches/query)" if batches is not None else ""
     draw_header(figure,
-                f"Dynamic Query: Compilation Cost vs. Kernel Reuse{detail}",
+                f"Dynamic Query{detail}",
                 legend_handles(MODEL_ORDER), FIGURE, PANEL_GAP)
 
 
