@@ -1,0 +1,45 @@
+# benchmark.toml on the Legion runtime; keep the two grids in step.
+[runner]
+benchmark_root = "main-benchmarks"
+dpus = [64, 128, 256, 512, 1024]
+warmup = 5
+iterations = 20
+ntrials = 5
+seed = 1
+variants = ["polymerpim-legion", "julia-legion"]
+
+[[elementwise]]
+elements_per_dpu = [2097152, 3145728]
+operation = "-abs(((a) + (b)) - (a))"
+
+[[hist]]
+elements_per_dpu = [1048576, 2097152]
+parameters = { depth = 12, bins = 256 }
+
+[[kmeans]]
+elements_per_dpu = [262144, 524288]
+iterations = 20
+parameters = { dim = 10, k = 10 }
+
+[[knn]]
+elements_per_dpu = [262144, 524288]
+iterations = 20
+parameters = { dim = 10, k = 1 }
+
+[[linreg]]
+elements_per_dpu = [524288, 1048576]
+parameters = { dim = 10, scaling_shift = 12, learning_shift = 24, learning_rate = 1 }
+
+[[multitask_classifier]]
+elements_per_dpu = [262144, 524288]
+iterations = 10
+parameters = { features = 8, classes = 4 }
+
+[[red]]
+elements_per_dpu = [1048576, 2097152]
+
+[[vector_search]]
+elements_per_dpu = [262144, 524288]
+warmup = 10
+iterations = 50
+parameters = { dim = 16 }

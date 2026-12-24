@@ -44,6 +44,8 @@ no longer comparable across variants. The mode is recorded per row in the
 
 - `main-benchmarks/benchmark.toml`: standard benchmark suite.
 - `main-benchmarks/polymerpim-modes.toml`: JIT, Pipeline, and Eager comparison.
+- `main-benchmarks/polymerpim-legion.toml`: the standard grid on the Legion
+  runtime, C++ and Julia.
 - `dynamic-benchmarks/benchmark.toml`: cold-start `adaptive_image` and
   `dynamic_query` workloads without warmup.
 
@@ -52,6 +54,18 @@ Dynamic workloads keep independent results under `results/dynamic/`:
 ```bash
 ./dynamic-benchmarks/adaptive_image.sh --reset
 ./dynamic-benchmarks/query_sweep.sh --reset
+```
+
+The Legion suite reuses the native runtime's fusion profiles and keeps its
+results under `results/polymerpim-legion/`. Build Legion's libraries once first;
+they take longer than the runner's build timeout:
+
+```bash
+source env.sh
+../scripts/install_legion.sh
+make -j16 -C ../legion LG_RT_DIR="$(realpath ../opt/upmem-legion/runtime)"
+./run.sh --resume --config main-benchmarks/polymerpim-legion.toml
+PLOT_SUITE=legion python3 plot_weak_scaling.py   # Legion against native
 ```
 
 ## Direct commands

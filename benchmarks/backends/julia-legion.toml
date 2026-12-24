@@ -1,0 +1,11 @@
+name = "julia-legion"
+directory = "{benchmark_root}/julia/{benchmark}"
+parameter_file = "Param.jl"
+setup = [
+  "make -C \"{repo}\" install DESTDIR=\"{install}\" RUNTIME=legion PIPELINE=1 JIT=1 LOGGING=3 TRACE=0 JULIA=\"{julia}\" {fusion_flags}",
+]
+# Bounds how far Legion maps ahead; vector_search runs out of MRAM without it.
+run = "env POLYMERPIM_LEGION_ARGS='-lg:window 64' \"{julia}\" --project=\"{repo}/julia\" run.jl"
+timing_label = "julia"
+# Same tuned profiles as the native runtime, so only the runtime differs.
+use_profile = true

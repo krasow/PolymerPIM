@@ -26,7 +26,12 @@ SUITES = {
               "simplepim-patched")),
     "modes": ("polymerpim-modes.toml",
               ("polymerpim-jit", "polymerpim-pipeline", "polymerpim-eager")),
+    "legion": ("polymerpim-legion.toml",
+               ("polymerpim", "polymerpim-legion", "julia", "julia-legion",
+                "baseline")),
 }
+# Variants a suite borrows from the main suite's runs.csv to compare against.
+MAIN_SUITE_VARIANTS = {"legion": ("polymerpim", "julia", "baseline")}
 SUITE = os.environ.get("PLOT_SUITE", "main").strip() or "main"
 if SUITE not in SUITES:
     raise SystemExit(f"unknown PLOT_SUITE {SUITE!r}; "
@@ -41,6 +46,14 @@ _runs_override = os.environ.get("PLOT_RUNS_CSV", "").strip()
 RUNS_CSV = Path(_runs_override) if _runs_override else SUITE_RESULTS / "runs.csv"
 if _runs_override and not RUNS_CSV.is_file():
     raise SystemExit(f"PLOT_RUNS_CSV not found: {RUNS_CSV}")
+BORROWED_VARIANTS = MAIN_SUITE_VARIANTS.get(SUITE, ())
+# PLOT_MAIN_RUNS_CSV borrows them from another runs CSV instead.
+MAIN_RUNS_CSV = Path(os.environ.get("PLOT_MAIN_RUNS_CSV", "").strip()
+                     or RESULTS / "runs.csv")
+if BORROWED_VARIANTS and not MAIN_RUNS_CSV.is_file():
+    print(f"No main-suite results at {MAIN_RUNS_CSV}; "
+          f"plotting {SUITE} runs alone")
+    BORROWED_VARIANTS = ()
 RUNS_TAG = "" if RUNS_CSV.stem == "runs" else f"-{RUNS_CSV.stem}"
 
 # Restrict the expected grid, or a partial sweep reads as unfinished and every
@@ -126,6 +139,8 @@ VARIANT_STYLES = {
     "baseline": ("Hand-tuned baseline", "#3b8f5a", "s", "-"),
     "simplepim": ("SimplePIM", "#b94a48", "^", "-"),
     "simplepim-patched": ("SimplePIM (direct gather)", "#8c564b", "v", "--"),
+    "polymerpim-legion": ("PolymerPIM (Legion)", "#7fa8dc", "o", "--"),
+    "julia-legion": ("Julia (Legion)", "#f0b27a", "D", "--"),
     "polymerpim-jit": ("PolymerPIM (JIT)", "#3264a8", "o", "-"),
     "polymerpim-pipeline": ("PolymerPIM (interpreter)", "#7b5ea7", "s", "-"),
     "polymerpim-eager": ("PolymerPIM (eager)", "#c26a2a", "^", "--"),
@@ -202,7 +217,8 @@ def load_selections():
             dpus=tuple(value for value
                        in (int(v) for v in spec.get("dpus", defaults["dpus"]))
                        if not ONLY_DPUS or value in ONLY_DPUS),
-            variants=tuple(v for v in spec.get("variants", defaults["variants"])
+            variants=tuple(v for v in (*spec.get("variants", defaults["variants"]),
+                                       *BORROWED_VARIANTS)
                            if VIEW.keeps(v)
                            and (not ONLY_VARIANTS or v in ONLY_VARIANTS)),
             warmup=int(spec.get("warmup", defaults["warmup"])),
@@ -213,9 +229,17 @@ def load_selections():
 
 
 def load_successful_rows():
+    rows = read_successful_rows(RUNS_CSV)
+    if BORROWED_VARIANTS:
+        rows += [row for row in read_successful_rows(MAIN_RUNS_CSV)
+                 if row["variant"] in BORROWED_VARIANTS]
+    return rows
+
+
+def read_successful_rows(path):
     rows = []
     malformed = 0
-    with RUNS_CSV.open(newline="") as file:
+    with path.open(newline="") as file:
         reader = csv.DictReader(file)
         for row in reader:
             if None in row or any(value is None for value in row.values()):

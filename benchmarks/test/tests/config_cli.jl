@@ -7,7 +7,8 @@
     @test Set(keys(config.variants)) ==
           Set(["baseline", "cpu", "julia", "polymerpim", "simplepim",
                "simplepim-patched", "polymerpim-jit", "polymerpim-pipeline",
-               "polymerpim-eager", "polymerpim-hybrid"])
+               "polymerpim-eager", "polymerpim-hybrid",
+               "polymerpim-legion", "julia-legion"])
     @test BenchmarkRunner.Options().profiles ==
           joinpath(BENCHMARKS, "results", "fusion", "profiles")
     @test BenchmarkRunner.TuneOptions().profiles ==
@@ -62,6 +63,24 @@
     @test length(unique(BenchmarkRunner.setup_key(
         modes, modes.variants[name], nothing)
         for name in modes.defaults.variants)) == 3
+
+    # The Legion suite is only comparable while it runs the main suite's grid.
+    legion = load_config(joinpath(
+        BENCHMARKS, "main-benchmarks", "polymerpim-legion.toml"))
+    @test legion.defaults.variants == ["polymerpim-legion", "julia-legion"]
+    @test legion.benchmark_names ==
+          filter(!=("elementwise-interpreter"), config.benchmark_names)
+    grid(suite, name) = [BenchmarkRunner.run_record(
+        BenchmarkRunner.resolved_case(
+            spec, suite.defaults, BenchmarkRunner.Options(), dpus, size), "", nothing)
+        for spec in suite.benchmarks[name] for dpus in suite.defaults.dpus
+        for size in spec.elements_per_dpu]
+    @test all(grid(legion, name) == grid(config, name)
+              for name in legion.benchmark_names)
+    @test legion.defaults.ntrials == config.defaults.ntrials
+    @test length(unique(BenchmarkRunner.setup_key(
+        legion, legion.variants[name], nothing)
+        for name in legion.defaults.variants)) == 1
 
     dynamic = load_config(joinpath(
         BENCHMARKS, "dynamic-benchmarks", "benchmark.toml"))

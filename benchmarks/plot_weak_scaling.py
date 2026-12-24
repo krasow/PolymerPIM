@@ -158,10 +158,12 @@ def aggregate_speedup(points, candidate, reference, value):
 def print_speedups(points, value, heading):
     # Only meaningful for a suite that has a reference to compare against; the
     # build-mode suite is all one implementation.
-    candidates = [(name, label) for name, label in (("polymerpim", "PolymerPIM"),
-                                                    ("julia", "Julia"))
+    candidates = [(name, label) for name, label in (
+        ("polymerpim", "PolymerPIM"), ("polymerpim-legion", "PolymerPIM (Legion)"),
+        ("julia", "Julia"), ("julia-legion", "Julia (Legion)"))
                   if name in VARIANT_ORDER]
-    if not candidates or not any(r in VARIANT_ORDER
+    drawn = {point.variant for point in points}
+    if not candidates or not any(r in drawn
                                  for r in ("baseline", "simplepim")):
         return
     print(f"{heading} (geomean across benchmarks):")
@@ -172,7 +174,7 @@ def print_speedups(points, value, heading):
             ("baseline", "baseline"),
             ("simplepim", "SimplePIM"),
             ("best", "best of baseline and SimplePIM"))
-            if VIEW.keeps(r)]
+            if VIEW.keeps(r) and (r == "best" or r in drawn)]
         for reference, reference_label in references:
             speedup, count = aggregate_speedup(
                 points, candidate, reference, value)

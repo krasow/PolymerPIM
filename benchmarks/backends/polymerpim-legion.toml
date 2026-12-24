@@ -1,0 +1,12 @@
+name = "polymerpim-legion"
+directory = "{benchmark_root}/polymerpim/{benchmark}"
+parameter_file = "Param.h"
+setup = [
+  "make -C \"{repo}\" install DESTDIR=\"{install}\" RUNTIME=legion PIPELINE=1 JIT=1 LOGGING=3 TRACE=0 JULIA=\"{julia}\" {fusion_flags}",
+]
+build = ["make clean", "make"]
+# Bounds how far Legion maps ahead; vector_search runs out of MRAM without it.
+run = "env POLYMERPIM_LEGION_ARGS='-lg:window 64' ./run"
+timing_label = "polymerpim"
+# Same tuned profiles as the native runtime, so only the runtime differs.
+use_profile = true

@@ -13,6 +13,34 @@
     @test (timed_out.status, timed_out.exit_code) == (:timed_out, 124)
 end
 
+@testset "no orphaned processes" begin
+    config = load_config()
+    stubborn = "bash -c 'trap \"\" TERM; echo \$\$ > \$PIDFILE; for i in {1..20}; do sleep 1; done'"
+    gone(pid) = timedwait(() -> !ispath("/proc/$pid"), 5) == :ok
+    readpid(path) = parse(Int, read(path, String))
+
+    mktempdir() do directory
+        pidfile = joinpath(directory, "timeout")
+        result = quietly() do
+            BenchmarkRunner.execute_command(
+                config, stubborn, BENCHMARKS, 1;
+                timeout = 2, timed = true, env = ["PIDFILE" => pidfile])
+        end
+        @test result.status == :timed_out
+        @test result.elapsed_s < 10
+        @test gone(readpid(pidfile))
+
+        pidfile = joinpath(directory, "interrupt")
+        task = @async BenchmarkRunner.execute_command(
+            config, stubborn, BENCHMARKS, 1;
+            timeout = 30, timed = true, env = ["PIDFILE" => pidfile])
+        @test timedwait(() -> isfile(pidfile) && filesize(pidfile) > 0, 10) == :ok
+        schedule(task, InterruptException(); error = true)
+        @test_throws TaskFailedException wait(task)
+        @test gone(readpid(pidfile))
+    end
+end
+
 @testset "variant failure recording" begin
     config = load_config()
     case = test_case(dpus = 1, elements_per_dpu = 1)

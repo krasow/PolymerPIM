@@ -48,6 +48,14 @@ function print_command_output(result::CommandResult)
     isempty(result.detail) || println(stderr, result.detail)
 end
 
+# Killing only the `timeout` wrapper would orphan the benchmark, which keeps its DPUs.
+kill_group(pgid::Integer) =
+    pgid > 0 && ccall(:kill, Cint, (Cint, Cint), -pgid, Base.SIGKILL)
+
+# Ctrl-C and SIGTERM exit Julia without unwinding, so `finally` alone is not enough.
+const ACTIVE_GROUP = Ref(0)
+__init__() = atexit(() -> kill_group(ACTIVE_GROUP[]))
+
 function execute_command(config::RunnerConfig, command::AbstractString,
                          directory::AbstractString, dpus::Int;
                          timeout::Union{Nothing,Int} = nothing,
@@ -57,32 +65,32 @@ function execute_command(config::RunnerConfig, command::AbstractString,
     wrapped = "source \"$(config.paths.environment)\" && $executable"
     cmd = `/bin/bash -lc $wrapped`
     timeout === nothing || (cmd = `/usr/bin/timeout --signal=TERM --kill-after=10 $timeout $cmd`)
-    cmd = Cmd(cmd; dir = directory)
-    output, errors = IOBuffer(), IOBuffer()
-    process = nothing
+    cmd = Cmd(cmd; dir = directory, detach = true)  # own process group
+    # Files, not pipes: a surviving child would keep a pipe open and block `wait`.
+    logs = mktempdir()
+    output, errors = joinpath(logs, "stdout"), joinpath(logs, "stderr")
     started = time_ns()
     status, exit_code, detail = try
         process = run(pipeline(addenv(cmd, "NR_DPUS" => string(dpus), env...);
                                stdout = output, stderr = errors); wait = false)
+        ACTIVE_GROUP[] = getpid(process)
         wait(process)
         code = process.exitcode
         state = code == 0 ? :success :
                 timeout !== nothing && code in (124, 137) ? :timed_out : :failed
         state, code, ""
     catch exception
-        if exception isa InterruptException
-            process === nothing || try
-                kill(process, Base.SIGKILL)
-            catch
-            end
-            rethrow()
-        end
+        exception isa InterruptException && rethrow()
         message = hasproperty(exception, :msg) ?
                   string(getproperty(exception, :msg)) : string(nameof(typeof(exception)))
         :launch_failed, nothing, message
+    finally
+        kill_group(ACTIVE_GROUP[])
+        ACTIVE_GROUP[] = 0
     end
     elapsed = (time_ns() - started) / 1.0e9
-    out, err = String(take!(output)), String(take!(errors))
+    out, err = (isfile(path) ? read(path, String) : "" for path in (output, errors))
+    rm(logs; recursive = true, force = true)
     result = CommandResult(status, exit_code, out, err, elapsed, detail)
     (echo || status != :success) && print_command_output(result)
     return result
